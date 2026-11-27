@@ -1,0 +1,664 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Frugal Testing | Transaction Monitor</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #0b1120;
+    color: #e5e7eb;
+    padding: 28px;
+}
+
+.container {
+    max-width: 1150px;
+    margin: auto;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    flex-wrap: wrap;
+    margin-bottom: 30px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    color: white;
+}
+
+.logo span {
+    color: #818cf8;
+}
+
+.environment {
+    background: #123b32;
+    color: #6ee7b7;
+    padding: 9px 14px;
+    border-radius: 20px;
+    font-size: 12px;
+}
+
+.hero {
+    background: linear-gradient(120deg, #1e2b50, #312e81);
+    border: 1px solid #394878;
+    padding: 30px;
+    border-radius: 17px;
+    margin-bottom: 25px;
+}
+
+.hero small {
+    color: #a5b4fc;
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    font-size: 30px;
+    margin: 13px 0;
+    color: white;
+}
+
+.hero p {
+    color: #cbd5e1;
+    line-height: 1.7;
+}
+
+.status {
+    background: #17243a;
+    border: 1px solid #33476a;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 22px;
+    color: #6ee7b7;
+}
+
+.status-label {
+    color: #94a3b8;
+    font-size: 11px;
+    margin-bottom: 8px;
+    letter-spacing: 1px;
+}
+
+.section-title {
+    font-size: 19px;
+    margin: 25px 0 15px;
+    color: white;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 15px;
+}
+
+.stat-card {
+    background: #151f32;
+    border: 1px solid #263750;
+    border-radius: 13px;
+    padding: 20px;
+}
+
+.stat-card p {
+    color: #94a3b8;
+    font-size: 13px;
+}
+
+.stat-card h2 {
+    color: white;
+    font-size: 27px;
+    margin-top: 12px;
+}
+
+.stat-card small {
+    color: #6ee7b7;
+}
+
+.content-grid {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 18px;
+}
+
+.card {
+    background: #151f32;
+    border: 1px solid #263750;
+    border-radius: 14px;
+    padding: 22px;
+}
+
+.card h2 {
+    font-size: 18px;
+    color: #e2e8f0;
+    margin-bottom: 8px;
+}
+
+.subtitle {
+    color: #94a3b8;
+    font-size: 12px;
+    margin-bottom: 20px;
+}
+
+.chart {
+    display: flex;
+    gap: 15px;
+    min-height: 230px;
+    align-items: end;
+    padding: 15px 5px 0;
+    border-bottom: 1px solid #334155;
+}
+
+.bar {
+    flex: 1;
+    min-width: 30px;
+    height: 100px;
+    background: linear-gradient(180deg, #818cf8, #4f46e5);
+    border: none;
+    border-radius: 7px 7px 0 0;
+    cursor: pointer;
+    transition: height .5s ease, background .2s ease;
+}
+
+.bar:hover {
+    background: linear-gradient(180deg, #c4b5fd, #818cf8);
+}
+
+.bar.selected {
+    background: linear-gradient(180deg, #fbbf24, #d97706);
+    outline: 3px solid #fbbf24;
+}
+
+.bar:focus {
+    outline: 3px solid #e0e7ff;
+}
+
+.chart-labels {
+    display: flex;
+    justify-content: space-around;
+    color: #94a3b8;
+    font-size: 11px;
+    padding-top: 12px;
+}
+
+.network-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 13px 0;
+    border-bottom: 1px solid #29364d;
+    font-size: 13px;
+}
+
+.network-row span:first-child {
+    color: #94a3b8;
+}
+
+.network-row strong {
+    color: #e2e8f0;
+}
+
+.panel {
+    display: none;
+    margin-top: 18px;
+    background: #17243a;
+    border: 1px solid #4f5fa5;
+    padding: 22px;
+    border-radius: 13px;
+}
+
+.panel.visible {
+    display: block;
+}
+
+.panel h2 {
+    margin-bottom: 12px;
+    color: #c7d2fe;
+}
+
+.panel p {
+    color: #cbd5e1;
+    margin-bottom: 15px;
+}
+
+button {
+    font-family: inherit;
+}
+
+.action-button {
+    padding: 11px 17px;
+    background: linear-gradient(90deg, #6366f1, #8b5cf6);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.action-button:hover {
+    opacity: .85;
+}
+
+.testing-card {
+    margin-top: 20px;
+}
+
+.testing-card input {
+    width: 100%;
+    padding: 12px;
+    margin: 12px 0;
+    background: #0b1120;
+    border: 1px solid #394878;
+    border-radius: 7px;
+    color: white;
+    outline: none;
+}
+
+.testing-card input:focus {
+    border-color: #818cf8;
+}
+
+.test-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.secondary-button {
+    padding: 10px 15px;
+    border: 1px solid #64748b;
+    background: transparent;
+    color: white;
+    border-radius: 7px;
+    cursor: pointer;
+}
+
+#test-result {
+    margin-top: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+#error-message {
+    color: #fca5a5;
+    margin-top: 12px;
+    font-size: 13px;
+}
+
+.success {
+    color: #6ee7b7 !important;
+}
+
+.footer {
+    text-align: center;
+    color: #64748b;
+    font-size: 12px;
+    padding: 30px 0 10px;
+}
+
+@media(max-width: 750px) {
+    body {
+        padding: 15px;
+    }
+
+    .content-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .hero h1 {
+        font-size: 24px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+    <div class="logo">FRUGAL<span>TESTING.</span></div>
+    <div class="environment">● LOCAL TEST ENVIRONMENT</div>
+</header>
+
+<section class="hero">
+    <small>QUALITY ASSURANCE / AUTOMATION LAB</small>
+    <h1>Transaction Monitoring Dashboard</h1>
+    <p>
+        Real-time transaction analytics, network monitoring,
+        WebSocket testing and automated validation.
+    </p>
+</section>
+
+<div class="status" id="sync-status" data-state-sync="loading">
+    <div class="status-label">SYSTEM SYNCHRONIZATION</div>
+    <span id="sync-text">Loading transaction data...</span>
+</div>
+
+<h2 class="section-title">Performance Overview</h2>
+
+<section class="stats">
+    <div class="stat-card">
+        <p>Transactions Monitored</p>
+        <h2 id="transaction-count">0</h2>
+        <small>Live monitoring</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Packets Received</p>
+        <h2 id="packet-count">0</h2>
+        <small>WebSocket stream</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Packets Dropped</p>
+        <h2 id="drop-count">0</h2>
+        <small>Network simulation</small>
+    </div>
+
+    <div class="stat-card">
+        <p>Selected Transactions</p>
+        <h2 id="selected-count">0</h2>
+        <small>Interactive selection</small>
+    </div>
+</section>
+
+<h2 class="section-title">Live Monitoring</h2>
+
+<section class="content-grid">
+
+    <div class="card">
+        <h2>Transaction Activity</h2>
+        <p class="subtitle">Live transaction values from WebSocket packets</p>
+
+        <div class="chart" id="transaction-chart"
+             aria-label="Transaction chart">
+
+            <button class="bar" data-item="1"
+                aria-label="Transaction 1"
+                style="height:100px"></button>
+
+            <button class="bar" data-item="2"
+                aria-label="Transaction 2"
+                style="height:150px"></button>
+
+            <button class="bar" data-item="3"
+                aria-label="Transaction 3"
+                style="height:80px"></button>
+
+            <button class="bar" data-item="4"
+                aria-label="Transaction 4"
+                style="height:130px"></button>
+        </div>
+
+        <div class="chart-labels">
+            <span>TXN 01</span>
+            <span>TXN 02</span>
+            <span>TXN 03</span>
+            <span>TXN 04</span>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Network Monitor</h2>
+        <p class="subtitle">Connection and packet information</p>
+
+        <div class="network-row">
+            <span>Connection</span>
+            <strong id="connection-status">Connecting</strong>
+        </div>
+
+        <div class="network-row">
+            <span>Last Packet</span>
+            <strong id="last-packet">--</strong>
+        </div>
+
+        <div class="network-row">
+            <span>Latest Delay</span>
+            <strong id="network-delay">--</strong>
+        </div>
+
+        <div class="network-row">
+            <span>Data Source</span>
+            <strong>WebSocket</strong>
+        </div>
+    </div>
+
+</section>
+
+<div class="panel" id="action-panel">
+    <h2>Transaction Details</h2>
+    <p id="selected-item">No transaction selected</p>
+
+    <button class="action-button" id="view-details">
+        View Details
+    </button>
+
+    <div id="error-message"
+         role="alert"
+         aria-live="assertive"
+         style="display:none;">
+    </div>
+</div>
+
+<section class="card testing-card">
+    <h2>Transaction Validation Lab</h2>
+    <p class="subtitle">Test the local transaction API with different payloads</p>
+
+    <input id="amount-input"
+           type="text"
+           placeholder="Enter transaction amount, e.g. 150.00"
+           value="150.00">
+
+    <div class="test-buttons">
+        <button class="action-button" id="valid-test">
+            Test Valid Transaction
+        </button>
+
+        <button class="secondary-button" id="invalid-test">
+            Test Invalid Payload
+        </button>
+    </div>
+
+    <div id="test-result" aria-live="polite">
+        Waiting for a test...
+    </div>
+</section>
+
+<footer class="footer">
+    Frugal Testing | Transaction Automation & Monitoring Lab
+</footer>
+
+</div>
+
+<script>
+const status = document.getElementById("sync-status");
+const syncText = document.getElementById("sync-text");
+const bars = document.querySelectorAll("#transaction-chart .bar");
+const panel = document.getElementById("action-panel");
+const selectedItem = document.getElementById("selected-item");
+
+let receivedCount = 0;
+let selectedCount = 0;
+let lastPacketId = "--";
+
+function updateCounter(id, value) {
+    document.getElementById(id).textContent = value;
+}
+
+// Dynamic dashboard synchronization
+setTimeout(() => {
+    status.dataset.stateSync = "synced";
+    syncText.textContent = "Dashboard synchronized successfully";
+}, 2000);
+
+// Transaction chart selection
+bars.forEach(bar => {
+    bar.addEventListener("click", () => {
+
+        bars.forEach(item => item.classList.remove("selected"));
+
+        bar.classList.add("selected");
+
+        selectedCount++;
+        updateCounter("selected-count", selectedCount);
+
+        selectedItem.textContent =
+            "Selected Transaction: " + bar.dataset.item;
+
+        panel.classList.add("visible");
+    });
+});
+
+// Transaction details
+document.getElementById("view-details")
+    .addEventListener("click", () => {
+        alert("Transaction details opened successfully!");
+    });
+
+// WebSocket connection
+const socket = new WebSocket("ws://localhost:3000");
+
+socket.addEventListener("open", () => {
+    console.log("WebSocket connected");
+
+    document.getElementById("connection-status").textContent = "Connected";
+});
+
+socket.addEventListener("message", (event) => {
+
+    const packet = JSON.parse(event.data);
+
+    receivedCount++;
+
+    console.log("Received packet:", packet);
+
+    updateCounter("packet-count", receivedCount);
+    updateCounter("transaction-count", receivedCount);
+
+    lastPacketId = packet.packetId;
+
+    document.getElementById("last-packet").textContent =
+        "#" + packet.packetId;
+
+    if (packet.actualDelayMs !== undefined) {
+        document.getElementById("network-delay").textContent =
+            packet.actualDelayMs + " ms";
+    }
+
+    const barIndex = (packet.packetId - 1) % bars.length;
+    const bar = bars[barIndex];
+
+    const height = Math.max(20, packet.value % 180);
+
+    bar.style.height = height + "px";
+
+    bar.setAttribute(
+        "aria-label",
+        `Transaction ${barIndex + 1}, value ${packet.value}`
+    );
+
+    status.dataset.stateSync = "synced";
+    syncText.textContent =
+        `Live Data | Packet: ${packet.packetId} | Value: ${packet.value}`;
+});
+
+socket.addEventListener("close", () => {
+    document.getElementById("connection-status").textContent = "Disconnected";
+    console.log("WebSocket disconnected");
+});
+
+socket.addEventListener("error", (error) => {
+    document.getElementById("connection-status").textContent = "Error";
+    console.error("WebSocket error:", error);
+});
+
+// Transaction API validation
+async function testTransaction(amount) {
+
+    const errorBox = document.getElementById("error-message");
+    const resultBox = document.getElementById("test-result");
+
+    errorBox.style.display = "none";
+    errorBox.textContent = "";
+
+    resultBox.className = "";
+    resultBox.textContent = "Processing transaction...";
+
+    panel.classList.add("visible");
+
+    try {
+
+        const response = await fetch("/api/transaction", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ amount: amount })
+        });
+
+        const result = await response.json();
+
+        if (!response.ok) {
+
+            errorBox.textContent =
+                result.message || "Transaction validation failed";
+
+            errorBox.style.display = "block";
+
+            resultBox.textContent =
+                "✕ Transaction rejected: " + result.message;
+
+            console.error("Transaction rejected:", result);
+
+            return;
+        }
+
+        resultBox.className = "success";
+
+        resultBox.textContent =
+            "✓ Transaction successful. Amount: " + result.amount;
+
+        console.log("Transaction successful:", result);
+
+    } catch (error) {
+
+        errorBox.textContent = "Unable to process transaction";
+        errorBox.style.display = "block";
+
+        resultBox.textContent = "Transaction request failed";
+
+        console.error("Transaction error:", error);
+    }
+}
+
+// Valid transaction test
+document.getElementById("valid-test")
+    .addEventListener("click", () => {
+
+        const amount =
+            document.getElementById("amount-input").value.trim();
+
+        testTransaction(amount);
+    });
+
+// Invalid transaction test
+document.getElementById("invalid-test")
+    .addEventListener("click", () => {
+
+        testTransaction("0xFF");
+    });
+</script>
+
+</body>
+</html>

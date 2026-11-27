@@ -1,0 +1,388 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shadow DOM Testing Lab</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0b1120;
+            color: #e5e7eb;
+            min-height: 100vh;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 35px;
+        }
+
+        .brand {
+            font-size: 24px;
+            font-weight: bold;
+            color: #ffffff;
+        }
+
+        .brand span {
+            color: #818cf8;
+        }
+
+        .live {
+            background: #123c35;
+            color: #6ee7b7;
+            padding: 9px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .hero {
+            background: linear-gradient(120deg, #202d53, #312e81);
+            padding: 35px;
+            border-radius: 18px;
+            margin-bottom: 25px;
+            border: 1px solid #394878;
+        }
+
+        .hero small {
+            color: #a5b4fc;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .hero h1 {
+            font-size: 32px;
+            margin: 14px 0;
+            color: white;
+        }
+
+        .hero p {
+            color: #cbd5e1;
+            line-height: 1.7;
+        }
+
+        .status-card {
+            background: #151f32;
+            border: 1px solid #26344d;
+            border-radius: 14px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .status-heading {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 10px;
+        }
+
+        #status {
+            color: #6ee7b7;
+            font-weight: bold;
+        }
+
+        .section-title {
+            margin: 28px 0 15px;
+            font-size: 20px;
+            color: #ffffff;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .info-card {
+            background: #151f32;
+            border: 1px solid #26344d;
+            border-radius: 14px;
+            padding: 22px;
+        }
+
+        .info-card .number {
+            color: #818cf8;
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .info-card h3 {
+            color: white;
+            margin-bottom: 8px;
+        }
+
+        .info-card p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        #primary-host {
+            background: #151f32;
+            border: 1px solid #394878;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 25px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 20px;
+        }
+
+        @media(max-width: 600px) {
+            .hero {
+                padding: 24px;
+            }
+
+            .hero h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div class="brand">Shadow<span>Lab.</span></div>
+        <div class="live">● TEST ENVIRONMENT ACTIVE</div>
+    </header>
+
+    <section class="hero">
+        <small>Automation Testing Environment</small>
+        <h1>Nested Shadow DOM Testing</h1>
+        <p>
+            Explore open and closed Shadow Roots, dynamic element
+            identification, and accessibility-based automation.
+        </p>
+    </section>
+
+    <section class="status-card">
+        <div class="status-heading">SYSTEM STATUS</div>
+        <p id="status">Initializing components...</p>
+    </section>
+
+    <h2 class="section-title">Testing Overview</h2>
+
+    <section class="info-grid">
+        <div class="info-card">
+            <div class="number">01</div>
+            <h3>Open Shadow Root</h3>
+            <p>Accessible through the host element's shadowRoot property.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="number">02</div>
+            <h3>Closed Shadow Root</h3>
+            <p>Protected root demonstrated using controlled instrumentation.</p>
+        </div>
+
+        <div class="info-card">
+            <div class="number">03</div>
+            <h3>Dynamic Locator</h3>
+            <p>Button identification using its accessible name instead of a changing ID.</p>
+        </div>
+    </section>
+
+    <h2 class="section-title">Interactive Shadow DOM Component</h2>
+
+    <div id="primary-host"></div>
+
+    <footer class="footer">
+        ShadowLab | Nested Shadow DOM Automation Demonstration
+    </footer>
+
+</div>
+
+<script>
+    // Controlled instrumentation for this local demonstration
+    window.closedRoots = new WeakMap();
+
+    const originalAttachShadow = Element.prototype.attachShadow;
+
+    Element.prototype.attachShadow = function(options) {
+        const root = originalAttachShadow.call(this, options);
+
+        if (options.mode === "closed") {
+            window.closedRoots.set(this, root);
+        }
+
+        return root;
+    };
+
+    // Primary component: Open Shadow Root
+    class PrimaryComponent extends HTMLElement {
+        connectedCallback() {
+            const root = this.attachShadow({ mode: "open" });
+
+            root.innerHTML = `
+                <style>
+                    section {
+                        background: #101a2c;
+                        border: 1px solid #33446a;
+                        border-radius: 12px;
+                        padding: 22px;
+                        color: #e5e7eb;
+                        font-family: Arial, sans-serif;
+                    }
+
+                    h2 {
+                        color: #a5b4fc;
+                        font-size: 20px;
+                        margin-bottom: 12px;
+                    }
+
+                    p {
+                        color: #94a3b8;
+                        line-height: 1.6;
+                    }
+                </style>
+
+                <section>
+                    <h2>Primary Open Shadow Root</h2>
+                    <p>Primary component initialized successfully.</p>
+                    <div id="secondary-host"></div>
+                </section>
+            `;
+
+            const secondary = root.querySelector("#secondary-host");
+
+            secondary.appendChild(
+                document.createElement("secondary-component")
+            );
+        }
+    }
+
+    // Secondary component: Closed Shadow Root
+    class SecondaryComponent extends HTMLElement {
+        connectedCallback() {
+            const root = this.attachShadow({ mode: "closed" });
+
+            const dynamicName =
+                "action-" + Math.random().toString(36).slice(2, 8);
+
+            root.innerHTML = `
+                <style>
+                    .panel {
+                        margin-top: 20px;
+                        padding: 20px;
+                        border-radius: 10px;
+                        background: #202d53;
+                        border: 1px solid #4f5fa5;
+                    }
+
+                    h3 {
+                        color: #c7d2fe;
+                        margin-bottom: 10px;
+                        font-size: 17px;
+                    }
+
+                    p {
+                        color: #cbd5e1;
+                        font-size: 13px;
+                        margin-bottom: 17px;
+                    }
+
+                    button {
+                        background: linear-gradient(90deg, #6366f1, #8b5cf6);
+                        border: none;
+                        border-radius: 8px;
+                        padding: 12px 22px;
+                        color: white;
+                        font-size: 14px;
+                        font-weight: bold;
+                        cursor: pointer;
+                    }
+
+                    button:hover {
+                        opacity: 0.85;
+                        transform: translateY(-1px);
+                    }
+
+                    button:disabled {
+                        opacity: 0.6;
+                        cursor: not-allowed;
+                    }
+
+                    #result {
+                        margin-top: 15px;
+                        font-size: 13px;
+                        color: #6ee7b7;
+                        min-height: 18px;
+                    }
+                </style>
+
+                <div class="panel">
+                    <h3>Secondary Closed Shadow Root</h3>
+                    <p>
+                        Dynamic button ID with accessibility-based identification.
+                    </p>
+
+                    <button
+                        id="${dynamicName}"
+                        aria-label="Submit transaction"
+                        type="button">
+                        Submit Transaction
+                    </button>
+
+                    <div id="result" aria-live="polite"></div>
+                </div>
+            `;
+
+            const button = root.querySelector("button");
+            const result = root.querySelector("#result");
+
+            button.addEventListener("click", () => {
+                button.disabled = true;
+                button.textContent = "Submitting...";
+                result.textContent = "Processing your test transaction...";
+
+                setTimeout(() => {
+                    button.textContent = "Submit Transaction";
+                    button.disabled = false;
+                    result.textContent = "✓ Demo transaction submitted successfully!";
+                }, 1000);
+            });
+
+            this.setAttribute("data-dynamic-host", "ready");
+        }
+    }
+
+    customElements.define("primary-component", PrimaryComponent);
+    customElements.define("secondary-component", SecondaryComponent);
+
+    document.querySelector("#primary-host").appendChild(
+        document.createElement("primary-component")
+    );
+
+    document.querySelector("#status").textContent =
+        "✓ Shadow DOM components initialized successfully!";
+</script>
+
+<script src="shadow-dom.js"></script>
+
+</body>
+</html>
